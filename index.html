@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Давальческое сырье: учет и выручка | Тренажер</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2f7 0%, #e0e8f0 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, 'Roboto', sans-serif;
+            padding: 1.5rem;
+        }
+
+        .quiz-container {
+            max-width: 860px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.2), 0 4px 12px rgba(0, 0, 0, 0.03);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .quiz-header {
+            padding: 1.8rem 2rem 1rem 2rem;
+            border-bottom: 1px solid rgba(149, 202, 250, 0.4);
+            background: #fefefe;
+        }
+
+        .progress-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .question-counter {
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            color: #2c3e50;
+            background: #eef4fc;
+            padding: 0.3rem 0.9rem;
+            border-radius: 40px;
+            display: inline-block;
+        }
+
+        .score-badge {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1e4663;
+            background: #eef4fc;
+            padding: 0.3rem 0.9rem;
+            border-radius: 40px;
+        }
+
+        h2 {
+            font-size: 1.65rem;
+            font-weight: 600;
+            color: #1a2c3e;
+            margin-top: 0.5rem;
+            letter-spacing: -0.2px;
+        }
+
+        .question-area {
+            padding: 2rem 2rem 1.5rem 2rem;
+        }
+
+        .question-text {
+            font-size: 1.45rem;
+            font-weight: 500;
+            line-height: 1.4;
+            color: #0b2b3f;
+            margin-bottom: 2rem;
+            border-left: 5px solid #95CAFA;
+            padding-left: 1.2rem;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .option-item {
+            border: 2px solid #95CAFA;
+            border-radius: 1.25rem;
+            padding: 1rem 1.5rem;
+            background: #ffffff;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            font-size: 1rem;
+            line-height: 1.4;
+            color: #1f3b4c;
+        }
+
+        .option-item:hover {
+            background: #f8fcff;
+            border-color: #6fb0e0;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px -8px rgba(0, 0, 0, 0.1);
+        }
+
+        .option-radio {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 1.3rem;
+            height: 1.3rem;
+            border: 2px solid #95CAFA;
+            border-radius: 50%;
+            margin-top: 0.1rem;
+            position: relative;
+            cursor: pointer;
+            background: white;
+            transition: 0.1s;
+        }
+        .option-radio:checked {
+            border-color: #2c7ab1;
+            background-color: #2c7ab1;
+            box-shadow: inset 0 0 0 3px white;
+        }
+        .option-radio:focus {
+            outline: none;
+        }
+
+        .option-text {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .option-item.correct-highlight {
+            background-color: #e0f7e8;
+            border-color: #2b8c5e;
+        }
+        .option-item.wrong-highlight {
+            background-color: #ffe7e7;
+            border-color: #d9534f;
+        }
+
+        .actions {
+            padding: 0 2rem 2rem 2rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        button {
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 0.8rem 1.8rem;
+            border-radius: 3rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f0f4f9;
+            color: #1f4e6e;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .btn-primary {
+            background: #2c7ab1;
+            color: white;
+            box-shadow: 0 4px 8px rgba(44,122,177,0.2);
+        }
+        .btn-primary:hover {
+            background: #1f6190;
+            transform: translateY(-1px);
+        }
+        .btn-secondary {
+            background: #eef2f7;
+            border: 1px solid #cbdbe2;
+        }
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .explanation-box {
+            margin: 0 2rem 1.5rem 2rem;
+            background: #f9fdfe;
+            border-radius: 1.2rem;
+            padding: 1.2rem 1.5rem;
+            border-left: 5px solid #95CAFA;
+            font-size: 0.95rem;
+            color: #1e4663;
+            line-height: 1.45;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+
+        .result-screen {
+            text-align: center;
+            padding: 2.5rem 2rem 3rem;
+        }
+
+        .result-icon {
+            font-size: 3.2rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .result-title {
+            font-size: 1.9rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #1a2c3e;
+        }
+
+        .result-message {
+            font-size: 1.15rem;
+            margin-bottom: 2rem;
+            color: #2c3e50;
+        }
+
+        .result-score {
+            font-size: 1.3rem;
+            font-weight: 600;
+            background: #eef4fc;
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            border-radius: 60px;
+            margin-bottom: 2rem;
+            color: #1f6190;
+        }
+
+        @media (max-width: 550px) {
+            .quiz-container { border-radius: 1.8rem; }
+            .question-text { font-size: 1.2rem; }
+            .option-item { padding: 0.8rem 1rem; }
+            button { padding: 0.6rem 1.2rem; }
+            .actions { flex-direction: column; align-items: stretch; }
+            .btn-primary, .btn-secondary { justify-content: center; display: flex; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container" id="app"></div>
+
+<script>
+    // Базовые вопросы (без слова "правильно" в тексте вариантов)
+    const RAW_QUESTIONS = [
+        {
+            text: "1. Как в учете вы отразите поступление давальческого сырья от заказчика при условии, что право собственности на сырье не переходит?",
+            options: [
+                "Дебет 003 – отражу поступление давальческого сырья на забалансовом счете",
+                "Дебет 41 Кредит 76 – отражу товары, которые приняли на комиссию",
+                "Дебет 10 Кредит 60 – оприходую сырье как собственные материалы"
+            ],
+            correctIndex: 0,
+            explanation: "Забалансовый счет 003 используйте для учета материальных ценностей, которые приняли на хранение или переработку. На нем отразите движение давальческого сырья. Когда будете передавать готовую продукцию или возвращать остатки, данные также скорректируйте на счете 003."
+        },
+        {
+            text: "2. В каком случае вы признаете в составе выручки стоимость побочной продукции, которую получили в процессе переработки давальческого сырья?",
+            options: [
+                "Если договором предусмотрено, что побочная продукция остается у нашей компании и мы можем ее продать",
+                "Побочную продукцию всегда возвращают заказчику",
+                "Всегда признаю в составе выручки, так как побочная продукция возникает в результате работы нашей компании"
+            ],
+            correctIndex: 0,
+            explanation: "Вы можете учесть побочную продукцию в составе выручки, если по договору продукция закреплена за вашей компанией и контроль перешел к ней."
+        },
+        {
+            text: "3. Ваша компания получает за свои услуги как денежное вознаграждение, так и часть готовой продукции. Как вы определите величину выручки по смешанному договору?",
+            options: [
+                "Выручку определю как справедливую стоимость всей компенсации",
+                "Выручка равна только сумме денежного вознаграждения, а часть продукции учту как безвозмездное поступление",
+                "Выручку признаю только в части стоимости полученной продукции, денежную часть учту как прочие доходы"
+            ],
+            correctIndex: 0,
+            explanation: "В выручку включайте не только деньги, но и стоимость готовой продукции. Если часть оплаты поступила не деньгами, ее оцените по справедливой стоимости и отразите в выручке."
+        },
+        {
+            text: "4. Как вы отразите в учете аванс, который получили от заказчика за будущие услуги по переработке давальческого сырья?",
+            options: [
+                "Дебет 51 Кредит 90.1 — признаю выручку в сумме аванса",
+                "Дебет 51 Кредит 62 (авансы полученные) — отражу поступление аванса",
+                "Дебет 51 Кредит 76 — отражу поступление прочих доходов"
+            ],
+            correctIndex: 1,
+            explanation: "Учтите по дебету счета 51 поступление денег, а по кредиту счета 62 (субсчет «Авансы полученные») обязательство выполнить работы или вернуть аванс."
+        }
+    ];
+
+    // Функция перемешивания массива (алгоритм Фишера-Йетса)
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // Создаём копию вопросов с перемешанными вариантами ответов
+    // При этом сохраняем originalCorrectIndex, чтобы знать, какой вариант (текст) был правильным после перемешивания
+    function buildShuffledQuestions() {
+        return RAW_QUESTIONS.map(q => {
+            // Создаём массив объектов { text, originalIndex }
+            const optsWithIndex = q.options.map((optText, idx) => ({ text: optText, originalIndex: idx }));
+            // Перемешиваем варианты
+            const shuffledOpts = shuffleArray([...optsWithIndex]);
+            // Находим, где теперь находится правильный вариант (с originalIndex === q.correctIndex)
+            let newCorrectIndex = -1;
+            for (let i = 0; i < shuffledOpts.length; i++) {
+                if (shuffledOpts[i].originalIndex === q.correctIndex) {
+                    newCorrectIndex = i;
+                    break;
+                }
+            }
+            return {
+                text: q.text,
+                options: shuffledOpts.map(item => item.text),
+                correctIndex: newCorrectIndex,
+                explanation: q.explanation
+            };
+        });
+    }
+
+    // Переменная с текущими вопросами (перемешанными)
+    let CURRENT_QUESTIONS = buildShuffledQuestions();
+
+    // Состояние приложения
+    let currentState = {
+        phase: 'quiz',          // 'quiz', 'explanation'
+        currentQuestionIdx: 0,
+        userAnswers: [],        // массив { selectedIdx, isCorrect }
+        explanationForCurrent: null,
+        isAnswerChecked: false,
+        selectedOptionTemp: null,
+        totalQuestions: CURRENT_QUESTIONS.length
+    };
+
+    const appContainer = document.getElementById('app');
+
+    // Перезапуск с новым перемешиванием (кнопка "Пройти заново")
+    function resetAndRestart() {
+        // Генерируем заново перемешанные вопросы (изменяем порядок вариантов)
+        CURRENT_QUESTIONS = buildShuffledQuestions();
+        currentState = {
+            phase: 'quiz',
+            currentQuestionIdx: 0,
+            userAnswers: [],
+            explanationForCurrent: null,
+            isAnswerChecked: false,
+            selectedOptionTemp: null,
+            totalQuestions: CURRENT_QUESTIONS.length
+        };
+        render();
+    }
+
+    // Записать ответ текущего вопроса
+    function recordCurrentAnswer() {
+        const idx = currentState.currentQuestionIdx;
+        const selected = currentState.selectedOptionTemp;
+        if (selected === null) return false;
+        const isCorrect = (selected === CURRENT_QUESTIONS[idx].correctIndex);
+        currentState.userAnswers[idx] = { selectedIdx: selected, isCorrect: isCorrect };
+        return true;
+    }
+
+    // Количество правильных ответов
+    function getCorrectCount() {
+        let correct = 0;
+        for (let i = 0; i < currentState.userAnswers.length; i++) {
+            if (currentState.userAnswers[i] && currentState.userAnswers[i].isCorrect) correct++;
+        }
+        return correct;
+    }
+
+    // Все ли вопросы отвечены
+    function allQuestionsAnswered() {
+        return currentState.userAnswers.length === CURRENT_QUESTIONS.length && 
+               currentState.userAnswers.every(a => a !== undefined);
+    }
+
+    // Показать финальный итог
+    function showFinalResult() {
+        const correctCount = getCorrectCount();
+        const total = CURRENT_QUESTIONS.length;
+        const allCorrect = (correctCount === total);
+        
+        let icon = '';
+        let title = '';
+        let message = '';
+        
+        if (allCorrect) {
+            icon = '🏆✨';
+            title = 'Молодец!';
+            message = '';
+        } else {
+            icon = '📘';
+            title = 'Ваш результат';
+            message = '';
+        }
+        
+        const resultHtml = `
+            <div class="quiz-header">
+                <div class="progress-area">
+                    <span class="question-counter">Итог</span>
+                    <span class="score-badge">${correctCount}/${total} баллов</span>
+                </div>
+                <h2>Давальческое сырье: учет и выручка</h2>
+            </div>
+            <div class="result-screen">
+                <div class="result-icon">${icon}</div>
+                <div class="result-title">${title}</div>
+                <div class="result-score">Вы набрали ${correctCount} из ${total} баллов</div>
+                <div class="result-message">${message}</div>
+                <button class="btn-primary" id="restartBtn" style="padding: 0.9rem 2.2rem; font-size:1rem;">Пройти заново</button>
+            </div>
+        `;
+        
+        appContainer.innerHTML = resultHtml;
+        const restartBtn = document.getElementById('restartBtn');
+        if (restartBtn) restartBtn.addEventListener('click', () => resetAndRestart());
+    }
+    
+    // Обработка "Далее"
+    function handleNext() {
+        const nextIdx = currentState.currentQuestionIdx + 1;
+        
+        if (nextIdx >= CURRENT_QUESTIONS.length) {
+            showFinalResult();
+            return;
+        }
+        
+        currentState.currentQuestionIdx = nextIdx;
+        currentState.phase = 'quiz';
+        currentState.isAnswerChecked = false;
+        currentState.explanationForCurrent = null;
+        
+        const saved = currentState.userAnswers[nextIdx];
+        if (saved) {
+            currentState.selectedOptionTemp = saved.selectedIdx;
+        } else {
+            currentState.selectedOptionTemp = null;
+        }
+        render();
+    }
+
+    // Обработка "Проверить"
+    function handleCheck() {
+        if (currentState.isAnswerChecked) return;
+        
+        const selected = currentState.selectedOptionTemp;
+        if (selected === null) {
+            alert("Пожалуйста, выберите вариант ответа.");
+            return;
+        }
+        
+        const idx = currentState.currentQuestionIdx;
+        const isCorrect = (selected === CURRENT_QUESTIONS[idx].correctIndex);
+        
+        if (!currentState.userAnswers[idx]) {
+            currentState.userAnswers[idx] = { selectedIdx: selected, isCorrect: isCorrect };
+        } else {
+            currentState.userAnswers[idx].selectedIdx = selected;
+            currentState.userAnswers[idx].isCorrect = isCorrect;
+        }
+        
+        currentState.isAnswerChecked = true;
+        currentState.explanationForCurrent = CURRENT_QUESTIONS[idx].explanation;
+        currentState.phase = 'explanation';
+        render();
+    }
+
+    // Выбор варианта
+    function selectOption(optionIndex) {
+        if (currentState.phase !== 'quiz') return;
+        if (currentState.isAnswerChecked) return;
+        currentState.selectedOptionTemp = optionIndex;
+        render();
+    }
+
+    // Отрисовка
+    function render() {
+        if (!appContainer) return;
+        
+        if (allQuestionsAnswered() && (currentState.phase === 'quiz' || currentState.phase === 'explanation') && currentState.currentQuestionIdx >= CURRENT_QUESTIONS.length) {
+            showFinalResult();
+            return;
+        }
+        
+        const total = CURRENT_QUESTIONS.length;
+        const qIdx = currentState.currentQuestionIdx;
+        const question = CURRENT_QUESTIONS[qIdx];
+        const isCheckedPhase = (currentState.phase === 'explanation');
+        
+        let savedAnswer = currentState.userAnswers[qIdx];
+        let selectedIdx = currentState.selectedOptionTemp;
+        
+        let highlightMap = {};
+        if (isCheckedPhase && savedAnswer) {
+            const correctIdx = question.correctIndex;
+            const userSelected = savedAnswer.selectedIdx;
+            highlightMap[correctIdx] = 'correct';
+            if (userSelected !== correctIdx) {
+                highlightMap[userSelected] = 'wrong';
+            }
+        }
+        
+        let optionsHtml = '';
+        question.options.forEach((opt, idx) => {
+            let additionalClass = '';
+            if (highlightMap[idx] === 'correct') additionalClass = 'correct-highlight';
+            if (highlightMap[idx] === 'wrong') additionalClass = 'wrong-highlight';
+            const isCheckedAttr = (selectedIdx === idx) ? 'checked' : '';
+            const disabledAttr = (isCheckedPhase) ? 'disabled' : '';
+            optionsHtml += `
+                <div class="option-item ${additionalClass}" data-opt-index="${idx}">
+                    <input type="radio" name="questionOption" class="option-radio" value="${idx}" id="opt_${idx}" ${isCheckedAttr} ${disabledAttr}>
+                    <label for="opt_${idx}" class="option-text" style="cursor:pointer; flex:1;">${escapeHtml(opt)}</label>
+                </div>
+            `;
+        });
+        
+        let explanationBlock = '';
+        if (currentState.phase === 'explanation' && currentState.explanationForCurrent) {
+            explanationBlock = `
+                <div class="explanation-box">
+                    <strong>📖 Пояснение</strong><br>
+                    ${escapeHtml(currentState.explanationForCurrent)}
+                </div>
+            `;
+        }
+        
+        let actionButtons = '';
+        if (currentState.phase === 'quiz') {
+            actionButtons = `
+                <div class="actions">
+                    <button class="btn-primary" id="checkBtn">✓ Проверить</button>
+                </div>
+            `;
+        } else {
+            actionButtons = `
+                <div class="actions">
+                    <button class="btn-primary" id="nextBtn">Далее →</button>
+                </div>
+            `;
+        }
+        
+        const answeredCount = currentState.userAnswers.filter(a => a !== undefined).length;
+        
+        const headerHtml = `
+            <div class="quiz-header">
+                <div class="progress-area">
+                    <span class="question-counter">Вопрос ${qIdx+1} из ${total}</span>
+                    <span class="score-badge">✅ ${answeredCount}/${total} отвечено</span>
+                </div>
+                <h2>Давальческое сырье: учет и выручка</h2>
+            </div>
+            <div class="question-area">
+                <div class="question-text">${escapeHtml(question.text)}</div>
+                <div class="options-list" id="optionsContainer">
+                    ${optionsHtml}
+                </div>
+            </div>
+            ${explanationBlock}
+            ${actionButtons}
+        `;
+        
+        appContainer.innerHTML = headerHtml;
+        
+        const optionDivs = document.querySelectorAll('.option-item');
+        optionDivs.forEach(div => {
+            const radio = div.querySelector('.option-radio');
+            if (radio && !radio.disabled) {
+                div.addEventListener('click', (e) => {
+                    const idxAttr = div.getAttribute('data-opt-index');
+                    if (idxAttr !== null && currentState.phase === 'quiz' && !currentState.isAnswerChecked) {
+                        const idxNum = parseInt(idxAttr, 10);
+                        selectOption(idxNum);
+                        const radioInside = div.querySelector('.option-radio');
+                        if (radioInside) radioInside.checked = true;
+                    }
+                });
+            }
+        });
+        
+        const radios = document.querySelectorAll('.option-radio');
+        radios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (currentState.phase === 'quiz' && !currentState.isAnswerChecked) {
+                    const val = parseInt(e.target.value, 10);
+                    selectOption(val);
+                }
+            });
+        });
+        
+        const checkBtn = document.getElementById('checkBtn');
+        if (checkBtn) checkBtn.addEventListener('click', handleCheck);
+        const nextBtn = document.getElementById('nextBtn');
+        if (nextBtn) nextBtn.addEventListener('click', handleNext);
+    }
+    
+    function escapeHtml(str) {
+        let result = str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+        result = result.replace(/Ё/g, 'Е').replace(/ё/g, 'е');
+        return result;
+    }
+    
+    // Старт
+    render();
+</script>
+</body>
+</html>
